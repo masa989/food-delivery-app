@@ -1,20 +1,37 @@
 import React from 'react'
 import Image from 'next/image'
 import { Heart } from 'lucide-react'
+import Link from 'next/link'
+import { type Restaurant } from '@/types'
 
-export default function RestaurantCard() {
+interface RestaurantCardProps {
+  restaurant: Restaurant
+}
+
+export default function RestaurantCard({ restaurant }: RestaurantCardProps) {
   return (
-    <div className='bg-red-200'>
-
-      <div>
-        <Image src={"./no_image.png"} />
+    <div className='relative'>
+      <Link href={"/abc"} className='inset-0 absolute z-10'></Link>
+      <div className='relative aspect-video rounded-lg overflow-hidden'>
+        <Image
+          className='object-cover'
+          src={restaurant.photoUrl}
+          fill
+          alt="レストラン"
+          sizes="(max-width: 1280px) 25vw, 280px"
+        />
       </div>
-      <div>
-        <p>name</p>
-        <div>
-          <Heart />
+      <div className='flex justify-between items-center'>
+        <p className='font-bold'>{restaurant.restaurantName}</p>
+        <div className='z-20'>
+          <Heart
+            color="gray"
+            strokeWidth={3}
+            size={15}
+            className='hover:fill-red-500 hover:stroke-0' />
         </div>
       </div>
+
     </div>
   )
 }
