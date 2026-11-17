@@ -3,19 +3,42 @@ import Image from "next/image";
 import Section from "@/components/section";
 import CarouselContainer from '@/components/carousel-container'
 import RestaurantCard from '@/components/restaurant-card'
-import { fetchRamenRestaurants } from '@/lib/restaurants/api'
+import { fetchRamenRestaurants, fetchRestaurants } from '@/lib/restaurants/api'
+import RestaurantList from '@/components/restaurant-list'
+import Categories from '@/components/categories'
 
 export default async function Home() {
-  const { data: nearybyRamenRestaurants, error } = await fetchRamenRestaurants()
+  const { data: nearbyRamenRestaurants, error: nearbyRamenRestaurantsError } = await fetchRamenRestaurants()
+  const { data: nearbyRestaurants, error: nearbyRestaurantsError } = await fetchRestaurants()
 
   return (
+
     <>
-      {!nearybyRamenRestaurants ? (
-        <p>{error}</p>
-      ) : nearybyRamenRestaurants.length > 0 ? (
-        <Section title="近くのラーメン店">
+      {/* カテゴリー表示 */}
+      <Categories />
+
+      {/* レストラン情報表示 */}
+      {!nearbyRestaurants ? (
+        <p>{nearbyRestaurants}</p>
+      ) : nearbyRestaurants.length > 0 ? (
+        <Section title="近くのレストラン" expandedContent={<RestaurantList restaurants={nearbyRestaurants} />}>
           <CarouselContainer slideToShow={4}>
-            {nearybyRamenRestaurants.map((restaurant, index) => (
+            {nearbyRestaurants.map((restaurant, index) => (
+              <RestaurantCard key={index} restaurant={restaurant} />
+            ))}
+          </CarouselContainer>
+        </Section>
+      ) : (
+        <p>近くにレストランがありません</p>
+      )}
+
+      {/* ラーメン店情報表示 */}
+      {!nearbyRamenRestaurants ? (
+        <p>{nearbyRamenRestaurantsError}</p>
+      ) : nearbyRamenRestaurants.length > 0 ? (
+        <Section title="近くのラーメン店" expandedContent={<RestaurantList restaurants={nearbyRamenRestaurants} />}>
+          <CarouselContainer slideToShow={4}>
+            {nearbyRamenRestaurants.map((restaurant, index) => (
               <RestaurantCard key={index} restaurant={restaurant} />
             ))}
           </CarouselContainer>

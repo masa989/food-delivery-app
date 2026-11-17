@@ -3,6 +3,7 @@ import { transformPlaceResults } from '@/lib/restaurants/utils'
 
 //近くのレストランを取得
 export async function fetchRestaurants() {
+
   const url = "https://places.googleapis.com/v1/places:searchNearby"
 
   const apiKey = process.env.GOOGLE_API_KEY
@@ -13,8 +14,26 @@ export async function fetchRestaurants() {
     "X-Goog-FieldMask": "places.id,places.displayName,places.primaryType,places.photos"
   }
 
+  const desiredTypes = [
+    "japanese_restaurant",
+    "cafe",
+    "cafeteria",
+    "coffee_shop",
+    "chinese_restaurant",
+    "fast_food_restaurant",
+    "hamburger_restaurant",
+    "french_restaurant",
+    "italian_restaurant",
+    "pizza_restaurant",
+    "ramen_restaurant",
+    "sushi_restaurant",
+    "korean_restaurant",
+    "indian_restaurant",
+    "japanese_izakaya_restaurant"
+  ];
+
   const requestBody = {
-    "includedPrimaryTypes": ["ramen_restaurant"],
+    "includedTypes": desiredTypes,
     "maxResultCount": 10,
     "locationRestriction": {
       "circle": {
@@ -50,12 +69,14 @@ export async function fetchRestaurants() {
     return { data: [] }
   }
 
-  const nearybyRamenPlaces = data.places
+  const nearbyPlaces = data.places
 
-  const RamenRestaurants = await transformPlaceResults(nearybyRamenPlaces)
+  const matchingPlaces = nearbyPlaces.filter((place) => place.primaryType && desiredTypes.includes(place.primaryType))
 
-  console.log(RamenRestaurants)
-  return { data: RamenRestaurants }
+  const Restaurants = await transformPlaceResults(matchingPlaces)
+
+  console.log(Restaurants)
+  return { data: Restaurants }
 }
 
 //近くのラーメン店を取得
@@ -79,7 +100,7 @@ export async function fetchRamenRestaurants() {
           "latitude": 35.6669248, //渋谷
           "longitude": 139.6514163 //渋谷
         },
-        "radius": 1500.0,
+        "radius": 2500.0,
 
       },
     },
@@ -107,9 +128,9 @@ export async function fetchRamenRestaurants() {
     return { data: [] }
   }
 
-  const nearybyRamenPlaces = data.places
+  const nearbyRamenPlaces = data.places
 
-  const RamenRestaurants = await transformPlaceResults(nearybyRamenPlaces)
+  const RamenRestaurants = await transformPlaceResults(nearbyRamenPlaces)
 
   console.log(RamenRestaurants)
   return { data: RamenRestaurants }

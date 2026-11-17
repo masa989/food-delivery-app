@@ -8,6 +8,7 @@ export default function TextToggleButton() {
   const handlechage = () => {
     setIsExpanded((prev) => !prev)
   }
+
   return (
     <Button onClick={handlechage}>{isExpanded ? "表示を戻す" : "すべて表示"}</Button>
   )
