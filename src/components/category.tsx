@@ -3,16 +3,18 @@
 import React from 'react'
 import { CategoryType } from './categories'
 import Image from 'next/image'
+import { cn } from '@/lib/utils'
 
 interface CategoryProps {
   category: CategoryType,
-  onClick: (category: string) => void
+  onClick: (category: string) => void,
+  select: boolean
 }
 
-export default function Category({ category, onClick }: CategoryProps) {
+export default function Category({ category, onClick, select }: CategoryProps) {
   return (
     <div onClick={() => onClick(category.type)}>
-      <div className='relative aspect-square overflow-hidden rounded-full'>
+      <div className={cn('relative aspect-square overflow-hidden rounded-full', select && 'bg-green-200')}>
         <Image
           src={category.imageUrl}
           fill

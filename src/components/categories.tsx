@@ -77,19 +77,32 @@ export default function Categories() {
 
   const searchParams = useSearchParams();
   const router = useRouter()
+  const currentCategory = searchParams.get("category")
 
   const searchRestaurantsOfCategory = (category: string) => {
 
     const params = new URLSearchParams(searchParams)
-    params.set("category", category)
 
-    router.replace(`/search?${params.toString()}`)
+    if (currentCategory === category) {
+      router.replace(`/`)
+    } else {
+      params.set("category", category)
+
+      router.replace(`/search?${params.toString()}`)
+    }
+
+
   }
 
   return (
     <CarouselContainer slideToShow={10}>
       {categories.map((category, index) => (
-        <Category key={index} category={category} onClick={searchRestaurantsOfCategory} />
+        <Category
+          key={index}
+          category={category}
+          onClick={searchRestaurantsOfCategory}
+          select={category.type === currentCategory}
+        />
       ))}
     </CarouselContainer>
   )

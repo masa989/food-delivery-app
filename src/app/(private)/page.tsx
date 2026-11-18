@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { Suspense } from "react";
 
 import Section from "@/components/section";
 import CarouselContainer from '@/components/carousel-container'
@@ -15,7 +16,9 @@ export default async function Home() {
 
     <>
       {/* カテゴリー表示 */}
-      <Categories />
+      <Suspense fallback={<div>読み込み中...</div>}>
+        <Categories />
+      </Suspense>
 
       {/* レストラン情報表示 */}
       {!nearbyRestaurants ? (
