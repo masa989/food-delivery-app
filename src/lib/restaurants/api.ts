@@ -175,7 +175,7 @@ export async function fetchRamenRestaurants() {
   })
 
   if (!response.ok) {
-    const errorData = response.json();
+    const errorData = await response.json();
     console.error(errorData)
     return { error: `NearbySearchリクエスト失敗: ${response.status}` }
   }

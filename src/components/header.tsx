@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import Link from "next/link"
 
 import MenuSheet from '@/components/menu-sheet'
+import PlaceSearchBar from './place-search-bar'
 
 export default function Header() {
   return (
@@ -15,7 +16,10 @@ export default function Header() {
           <Link href={"/"}>Delivery APP</Link>
         </div>
         <div>住所を選択</div>
-        <div className="flex-1 bg-yellow-200">検索バー</div>
+        <div className="flex-1 ">
+          <PlaceSearchBar />
+        </div>
+
         <div>カート</div>
       </div>
     </header>
