@@ -43,3 +43,10 @@ export interface PlaceAutocompleteResult {
     }
   }
 }
+
+//整形後のSuggetionデータ
+export interface RestaurantSuggestion {
+  type: string,
+  placeId?: string,
+  placeName: string
+}
