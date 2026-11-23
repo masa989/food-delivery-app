@@ -4,6 +4,7 @@ import Link from "next/link"
 
 import MenuSheet from '@/components/menu-sheet'
 import PlaceSearchBar from './place-search-bar'
+import AddressModal from './address-modal'
 
 export default function Header() {
   return (
@@ -15,7 +16,7 @@ export default function Header() {
         <div className="font-bold">
           <Link href={"/"}>Delivery APP</Link>
         </div>
-        <div>住所を選択</div>
+        <AddressModal />
         <div className="flex-1 ">
           <PlaceSearchBar />
         </div>

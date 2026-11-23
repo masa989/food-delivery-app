@@ -137,6 +137,63 @@ export async function fetchCategoryRestaurants(category: string) {
   return { data: categoryRestaurants }
 }
 
+//キーワード検索
+export async function fetchRestaurantsByKeyword(query: string) {
+  const url = "https://places.googleapis.com/v1/places:searchText"
+
+  const apiKey = process.env.GOOGLE_API_KEY
+
+  const header = {
+    "Content-Type": "application/json",
+    "X-Goog-Api-Key": apiKey!,
+    "X-Goog-FieldMask": "places.id,places.displayName,places.primaryType,places.photos"
+  }
+
+  const requestBody = {
+    "textQuery": query,
+    "pageSize": 10,
+    "locationBias": {
+      "circle": {
+        "center": {
+          "latitude": 35.6669248, //渋谷
+          "longitude": 139.6514163 //渋谷
+        },
+        "radius": 2500.0,
+
+      },
+    },
+    "languageCode": "ja",
+    "rankPreference": "DISTANCE"
+  }
+
+  const response = await fetch(url, {
+    method: "POST",
+    body: JSON.stringify(requestBody),
+    headers: header,
+    next: { revalidate: 86400 }
+  })
+
+  if (!response.ok) {
+    const errorData = response.json();
+    console.error(errorData)
+    return { error: `NearbySearchリクエスト失敗: ${response.status}` }
+  }
+
+  const data: GooglePlacesSearchApiResponse = await response.json()
+  console.log(data)
+
+  if (!data.places) {
+    return { data: [] }
+  }
+
+  const textSearchPlaces = data.places
+
+  const restaurants = await transformPlaceResults(textSearchPlaces)
+
+  console.log(restaurants)
+  return { data: restaurants }
+}
+
 
 //近くのラーメン店を取得
 export async function fetchRamenRestaurants() {
