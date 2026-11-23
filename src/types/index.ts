@@ -47,6 +47,10 @@ export interface PlaceAutocompleteResult {
   }
 }
 
+export interface GooglePlacesDetailsApiResponse {
+
+}
+
 //整形後のSuggetionデータ
 export interface RestaurantSuggestion {
   type: string,

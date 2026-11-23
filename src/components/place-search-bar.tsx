@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/command"
 import { RestaurantSuggestion } from '@/types';
 import { AlertCircle, LoaderCircle, MapPin, Search } from 'lucide-react';
+import { Router } from 'next/router';
+import { useRouter } from 'next/navigation';
 
 export default function PlaceSearchBar() {
   const [open, setOpen] = useState(false)
@@ -20,6 +22,8 @@ export default function PlaceSearchBar() {
   const [suggesions, setSuggesions] = useState<RestaurantSuggestion[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const router = useRouter()
 
   const clickedOnItem = useRef(false)
 
@@ -38,8 +42,17 @@ export default function PlaceSearchBar() {
     }
   }
 
-  const handleSelectSuggestion = (suggesion: RestaurantSuggestion): void => {
-    console.log("suggesion", suggesion)
+  const handleSelectSuggestion = (suggestion: RestaurantSuggestion): void => {
+    console.log("suggesion", suggestion)
+
+    if (suggestion.type === 'placePrediction') {
+      router.push(`/restaurant/${suggestion.placeId}?sessionToken${sessionToken}`)
+      setSessionToken(uuidv4())
+    } else {
+      //検索結果ページに移動
+      router.push(`/search?restaurant=${suggestion.placeName}`)
+    }
+    setOpen(false)
   }
 
   //useDebouncedCallbackで囲うとデバウンス機能をつけられる
@@ -87,8 +100,17 @@ export default function PlaceSearchBar() {
     fetchSuggestions(inputText)
   }, [inputText])
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!inputText.trim()) return
+    if (e.key === "Enter") {
+      router.push(`/search?restaurant=${inputText}`)
+      setOpen(false)
+    }
+
+  }
+
   return (
-    <Command className="max-w-sm rounded-lg border overflow-visible bg-muted" shouldFilter={false}>
+    <Command onKeyDown={handleKeyDown} className="max-w-sm rounded-lg border overflow-visible bg-muted" shouldFilter={false}>
       <CommandInput
         value={inputText}
         className=''

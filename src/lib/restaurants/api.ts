@@ -259,3 +259,43 @@ export async function getPhotoUrl(name: string, maxWidth = 400) {
   const url = `https://places.googleapis.com/v1/${name}/media?key=${apiKey}&maxWidthPx=${maxWidth}`
   return url
 }
+
+
+export async function getPlaceDetails(placeId: string, fields: string[], sessionToken?: string) {
+  console.log("fileds", fields)
+
+  let url: string
+
+  const fieldsParam = fields.join(",")
+
+  if (sessionToken) {
+    url = `https://places.googleapis.com/v1/places/${placeId}?sessionToken=${sessionToken}&languageCode=ja`
+  } else {
+    url = `https://places.googleapis.com/v1/places/${placeId}?languageCode=ja`
+  }
+
+  const apiKey = process.env.GOOGLE_API_KEY
+
+  const header = {
+    "Content-Type": "application/json",
+    "X-Goog-Api-Key": apiKey!,
+    // "X-Goog-FieldMask": "places.id,places.displayName,places.primaryType,places.photos"
+    "X-Goog-FieldMask": fieldsParam
+  }
+
+  //今回はGETのため、bodyは使えないため削除
+  const response = await fetch(url, {
+    method: "GET",
+    headers: header,
+    next: { revalidate: 86400 }
+  })
+
+  if (!response.ok) {
+    const errorData = response.json();
+    console.error(errorData)
+    return { error: `PlaceDetailsリクエスト失敗: ${response.status}` }
+  }
+
+  const data = await response.json()
+  console.log("PlaceDetails", data)
+}
