@@ -48,7 +48,11 @@ export interface PlaceAutocompleteResult {
 }
 
 export interface GooglePlacesDetailsApiResponse {
+  location?: { latitude?: number, longitude?: number }
+}
 
+export interface PlaceDetailsAll {
+  location?: { latitude?: number, longitude?: number }
 }
 
 //整形後のSuggetionデータ
