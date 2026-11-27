@@ -21,10 +21,19 @@ import {
 } from "@/components/ui/command"
 import { useDebouncedCallback } from 'use-debounce'
 import { v4 as uuidv4 } from 'uuid';
-import { AddressSuggestion } from '@/types'
-import { AlertCircle, LoaderCircle, MapPin } from 'lucide-react'
-import { selectSuggestionAction } from '@/app/(private)/actions/addressActions'
+import { Address, AddressSuggestion } from '@/types'
+import { AlertCircle, LoaderCircle, MapPin, Trash2 } from 'lucide-react'
+import { deleteAddressAction, selectAddressAction, selectSuggestionAction } from '@/app/(private)/actions/addressActions'
+import useSWR from 'swr'
+import { cn } from '@/lib/utils'
+import { useRouter } from 'next/navigation'
+import { Button } from './ui/button'
 // import { RestaurantSuggestion } from '@/types'
+
+interface AddressResponse {
+  addressList: Address[],
+  selectedAddress: Address
+}
 
 export default function AddressModal() {
   const [open, setOpen] = useState(false)
@@ -33,6 +42,9 @@ export default function AddressModal() {
   const [suggesions, setSuggesions] = useState<AddressSuggestion[]>([])
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const router = useRouter();
+
   //useDebouncedCallbackで囲うとデバウンス機能をつけられる
   const fetchSuggestions = useDebouncedCallback(async (input: string) => {
     if (!input.trim()) {
@@ -76,6 +88,28 @@ export default function AddressModal() {
     fetchSuggestions(inputText)
   }, [inputText])
 
+  //ルートハンドラーズを呼び出しデータを取得する
+  const fetcher = async (url: string) => {
+    const response = await fetch(url)
+
+    if (!response.ok) {
+      const errorData = await response.json()
+
+      throw new Error(errorData.error)
+    }
+
+    const data = await response.json()
+    return data
+  }
+
+  const { data, error, isLoading: loading, mutate } = useSWR<AddressResponse>(`/api/address`, fetcher)
+  console.log("swr_data", data)
+  if (error) {
+    console.error(error)
+    return <div>{error.message}</div>
+  }
+  if (loading) return <div>loading...</div>
+
   const handleSelectSuggestion = async (suggestion: AddressSuggestion) => {
     console.log(suggestion)
 
@@ -83,6 +117,10 @@ export default function AddressModal() {
       //serverActions呼び出し
       await selectSuggestionAction(suggestion, sessionToken)
       setSessionToken(uuidv4())
+
+      setInputText("")
+
+      mutate()
     } catch (error) {
       console.error(error)
       alert("予期せぬエラーが発生しました")
@@ -90,9 +128,38 @@ export default function AddressModal() {
   }
 
 
+  const handleSelectAddress = async (address: Address) => {
+    try {
+      await selectAddressAction(address.id);
+      mutate();
+      setOpen(false);
+      router.refresh();
+    } catch (error) {
+      console.error(error);
+      alert("予期せぬエラーが発生しました");
+    }
+  };
+
+  const handleDeleteAddress = async (addressId: number) => {
+    console.log("addressId", addressId)
+
+    const ok = window.confirm("この住所を削除しますか")
+    if (!ok) {
+      return
+    }
+
+    try {
+      await deleteAddressAction(addressId)
+      mutate()
+    } catch (error) {
+      console.error(error);
+      alert("予期せぬエラーが発生しました");
+    }
+  }
+
   return (
-    <Dialog>
-      <DialogTrigger>住所を選択</DialogTrigger>
+    <Dialog open={open} onOpenChange={(open) => setOpen(open)}>
+      <DialogTrigger>{data?.selectedAddress ? data.selectedAddress.name : "住所を選択"}</DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>住所</DialogTitle>
@@ -144,14 +211,33 @@ export default function AddressModal() {
               //登録済みの住所を表示
               <>
                 <h3 className='font-bold text-lg mb-2'>保存済みの住所</h3>
-                <CommandItem className='p-5'>Calendar</CommandItem>
-                <CommandItem className='p-5'>Search Emoji</CommandItem>
-                <CommandItem className='p-5'>Calculator</CommandItem>
+                {data?.addressList.map((address, index) => (
+                  <CommandItem
+                    onSelect={() => handleSelectAddress(address)}
+                    className={cn('p-5 justify-between items-center', address.id === data?.selectedAddress?.id && "bg-muted")}
+                    key={address.id}
+                  >
+                    <div>
+                      <p className='font-bold'>{address.name}</p>
+                      <p>{address.address_text}</p>
+                    </div>
+                    <Button
+                      size={"icon"}
+                      variant={"ghost"}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        handleDeleteAddress(address.id)
+                      }}
+                    >
+                      <Trash2 />
+                    </Button>
+                  </CommandItem>
+                ))}
               </>
             )}
           </CommandList>
         </Command>
       </DialogContent>
-    </Dialog>
+    </Dialog >
   )
 }

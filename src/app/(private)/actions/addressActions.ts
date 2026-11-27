@@ -51,3 +51,56 @@ export async function selectSuggestionAction(suggestion: AddressSuggestion, sess
     throw new Error("プロフィールの更新に失敗しました")
   }
 }
+
+
+export async function selectAddressAction(addressId: number) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    redirect("/login");
+  }
+
+  const { error: updateError } = await supabase
+    .from("profiles")
+    .update({
+      selected_address_id: addressId,
+    })
+    .eq("id", user.id);
+
+  if (updateError) {
+    console.error("選択中の住所の更新に失敗しました。", updateError);
+    throw new Error("選択中の住所の更新に失敗しました。");
+  }
+}
+
+
+export async function deleteAddressAction(addressId: number) {
+  console.log("server_action_address_id", addressId)
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    redirect("/login");
+  }
+
+  //住所情報の削除処理
+
+  const { error: deleteError } = await supabase
+    .from('addresses')
+    .delete()
+    .eq('id', addressId)
+    .eq('user_id', user.id)
+
+  if (deleteError) {
+    console.error("住所の削除に失敗しました。", deleteError);
+    throw new Error("住所の削除に失敗しました。");
+  }
+}
