@@ -4,13 +4,16 @@ import { Suspense } from "react";
 import Section from "@/components/section";
 import CarouselContainer from '@/components/carousel-container'
 import RestaurantCard from '@/components/restaurant-card'
-import { fetchRamenRestaurants, fetchRestaurants } from '@/lib/restaurants/api'
+import { fetchLocation, fetchRamenRestaurants, fetchRestaurants } from '@/lib/restaurants/api'
 import RestaurantList from '@/components/restaurant-list'
 import Categories from '@/components/categories'
 
 export default async function Home() {
-  const { data: nearbyRamenRestaurants, error: nearbyRamenRestaurantsError } = await fetchRamenRestaurants()
-  const { data: nearbyRestaurants, error: nearbyRestaurantsError } = await fetchRestaurants()
+  const { lat, lng } = await fetchLocation()
+  console.log("lat", lat)
+  console.log("lng", lng)
+  const { data: nearbyRamenRestaurants, error: nearbyRamenRestaurantsError } = await fetchRamenRestaurants(lat, lng)
+  const { data: nearbyRestaurants, error: nearbyRestaurantsError } = await fetchRestaurants(lat, lng)
 
   return (
 

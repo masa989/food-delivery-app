@@ -15,7 +15,12 @@ import { AlertCircle, LoaderCircle, MapPin, Search } from 'lucide-react';
 import { Router } from 'next/router';
 import { useRouter } from 'next/navigation';
 
-export default function PlaceSearchBar() {
+interface PlaceSearchBarProps {
+  lat: number,
+  lng: number
+}
+
+export default function PlaceSearchBar({ lat, lng }: PlaceSearchBarProps) {
   const [open, setOpen] = useState(false)
   const [inputText, setInputText] = useState("")
   const [sessionToken, setSessionToken] = useState(uuidv4())
@@ -46,7 +51,7 @@ export default function PlaceSearchBar() {
     console.log("suggesion", suggestion)
 
     if (suggestion.type === 'placePrediction') {
-      router.push(`/restaurant/${suggestion.placeId}?sessionToken${sessionToken}`)
+      router.push(`/restaurant/${suggestion.placeId}?sessionToken=${sessionToken}`)
       setSessionToken(uuidv4())
     } else {
       //検索結果ページに移動
@@ -63,7 +68,7 @@ export default function PlaceSearchBar() {
     }
     console.log(input)
     try {
-      const response = await fetch(`/api/restaurant/autocomplete?input=${input}&sessionToken=${sessionToken}`)//APIを呼び出す
+      const response = await fetch(`/api/restaurant/autocomplete?input=${input}&sessionToken=${sessionToken}&lat=${lat}&lng=${lng}`)//APIを呼び出す
 
       if (!response.ok) {
         const errorData = await response.json()

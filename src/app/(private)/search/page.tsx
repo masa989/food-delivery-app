@@ -1,7 +1,7 @@
 
 import Categories from '@/components/categories';
 import RestaurantList from '@/components/restaurant-list';
-import { fetchCategoryRestaurants, fetchRestaurantsByKeyword } from '@/lib/restaurants/api';
+import { fetchCategoryRestaurants, fetchLocation, fetchRestaurantsByKeyword } from '@/lib/restaurants/api';
 import { redirect } from 'next/navigation';
 import React from 'react'
 
@@ -20,6 +20,8 @@ export default async function SearchPage({
   searchParams: Promise<{ category: string; restaurant: string }>
 }) {
 
+  const { lat, lng } = await fetchLocation()
+
   //テスト用にデータを入れた
   // searchParams: {
   //   category: "sushi_restaurant";
@@ -29,7 +31,7 @@ export default async function SearchPage({
   console.log(restaurant)
 
   if (category) {
-    const { data: categoryRestaurants, error: fetchError } = await fetchCategoryRestaurants(category)
+    const { data: categoryRestaurants, error: fetchError } = await fetchCategoryRestaurants(category, lat, lng)
     console.log("categoryRestaurants", categoryRestaurants)
 
 
@@ -49,7 +51,7 @@ export default async function SearchPage({
       </>
     )
   } else if (restaurant) {
-    const { data: restaurants, error: fetchError } = await fetchRestaurantsByKeyword(restaurant)
+    const { data: restaurants, error: fetchError } = await fetchRestaurantsByKeyword(restaurant, lat, lng)
     console.log("text_search_results", restaurants)
 
     return (

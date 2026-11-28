@@ -149,8 +149,13 @@ export default function AddressModal() {
     }
 
     try {
+      const selectedAddressId = data?.selectedAddress?.id
       await deleteAddressAction(addressId)
       mutate()
+      if (selectedAddressId === addressId) {
+        router.refresh();
+      }
+
     } catch (error) {
       console.error(error);
       alert("予期せぬエラーが発生しました");

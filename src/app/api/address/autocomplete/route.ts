@@ -5,6 +5,8 @@ export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
   const input = searchParams.get('input')
   const sessionToken = searchParams.get('sessionToken')
+  const lat = searchParams.get('lat')
+  const lng = searchParams.get('lng')
 
 
   if (!input) {
@@ -34,8 +36,8 @@ export async function GET(request: NextRequest) {
       "locationBias": {
         "circle": {
           "center": {
-            "latitude": 35.6669248, //渋谷
-            "longitude": 139.6514163 //渋谷
+            "latitude": lat,
+            "longitude": lng
           },
           "radius": 2500.0,
 
