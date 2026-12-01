@@ -308,8 +308,18 @@ export async function getPlaceDetails(placeId: string, fields: string[], session
     results.location = data.location
   }
 
+  if (fields.includes("displayName") && data.displayName?.text) {
+    results.displayName = data.displayName?.text
+  }
+  if (fields.includes("primaryType") && data.primaryType) {
+    results.primaryType = data.primaryType
+  }
+  if (fields.includes("photos")) {
+    // results.photoUrl = data.photos?.[0]?.name ? await getPhotoUrl(data.photos[0].name, 1200) : "/no_image.png"
+    results.photoUrl = "/no_image.png"
+  }
 
-  console.log("PlacesDetails", data)
+  console.log("results", results)
 
   return { data: results }
 }
