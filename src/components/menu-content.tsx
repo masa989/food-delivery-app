@@ -8,12 +8,16 @@ import CarouselContainer from './carousel-container'
 import MenuCard from './menu-card'
 import FlatMenuCard from './flat-menu-card'
 import { InView } from 'react-intersection-observer'
+import MenuModal from './menu-modal'
+import { useModal } from '@/app/context/modalContext'
 
 interface MenuContentProps {
-  categoryMenus: CategoryMenu[]
+  categoryMenus: CategoryMenu[],
+  restaurantId: string
 }
 
-export default function MenuContent({ categoryMenus }: MenuContentProps) {
+export default function MenuContent({ categoryMenus, restaurantId }: MenuContentProps) {
+  const { isOpen, setIsOpen, selectedItem, openModal, closeModal } = useModal()
   const [activeCategoryId, setActiveCategoryId] = useState(categoryMenus[0].id)
 
   const handleSelectCategory = (categoryId: string) => {
@@ -34,7 +38,7 @@ export default function MenuContent({ categoryMenus }: MenuContentProps) {
         onSelectCategory={handleSelectCategory}
         activeCategoryId={activeCategoryId}
       />
-      <div className='w-3/4 bg-green-50'>
+      <div className='w-3/4'>
         {categoryMenus.map((category) => (
           <InView
             as="div"
@@ -48,13 +52,21 @@ export default function MenuContent({ categoryMenus }: MenuContentProps) {
               {category.id === "featured" ? (
                 <CarouselContainer slideToShow={4}>
                   {category.items.map((menu) => (
-                    <MenuCard key={menu.id} menu={menu} />
+                    <MenuCard
+                      key={menu.id}
+                      menu={menu}
+                      onClick={openModal}
+                    />
                   ))}
                 </CarouselContainer>
               ) : (
                 <div className='grid grid-cols-2 gap-4'>
                   {category.items.map((menu) => (
-                    <FlatMenuCard key={menu.id} menu={menu} />
+                    <FlatMenuCard
+                      key={menu.id}
+                      menu={menu}
+                      onClick={openModal}
+                    />
                   ))}
                 </div>
               )}
@@ -62,6 +74,13 @@ export default function MenuContent({ categoryMenus }: MenuContentProps) {
           </InView>
         ))}
       </div>
+
+      <MenuModal
+        isOpen={isOpen}
+        closeModal={closeModal}
+        selectedItem={selectedItem}
+        restaurantId={restaurantId}
+      />
     </div>
   )
 }

@@ -9,9 +9,11 @@ import RestaurantList from '@/components/restaurant-list'
 import Categories from '@/components/categories'
 import { fetchMenus } from "@/lib/menus/api";
 import MenuList from "@/components/menu-list";
-import MenuCard from "@/components/menu-card";
+
+import MenuClient from "@/components/menu-client";
 
 export default async function Home() {
+
   const { lat, lng } = await fetchLocation()
   console.log("lat", lat)
   console.log("lng", lng)
@@ -68,16 +70,13 @@ export default async function Home() {
       {/* メニュー情報表示 */}
       {!menus ? (
         <p>{menusError}</p>
-      ) : menus.length > 0 ? (
+      ) : menus.length > 0 && restaurant ? (
         <Section
-          title={restaurant?.restaurantName}
-          expandedContent={<MenuList menus={menus} />}
+          title={restaurant.restaurantName}
+          expandedContent={<MenuList menus={menus} restaurantId={restaurant.id} />}
         >
-          <CarouselContainer slideToShow={6}>
-            {menus.map((menu, index) => (
-              <MenuCard key={index} menu={menu} />
-            ))}
-          </CarouselContainer>
+          <MenuClient restaurantId={restaurant.id} menus={menus} />
+
         </Section>
       ) : (
         <p>メニューがありません</p>
