@@ -10,19 +10,31 @@ import {
 import Image from "next/image";
 import { Button } from "./ui/button";
 import { DialogClose } from "@/components/ui/dialog";
-import { useState } from "react";
-import { Menu } from "@/types";
+import { useEffect, useState } from "react";
+import { Cart, Menu } from "@/types";
 import { addToCartAction } from "@/app/(private)/actions/cartActions";
 
 interface MenuModalProps {
   isOpen: boolean,
   closeModal: () => void,
   selectedItem: Menu | null,
-  restaurantId: string
+  restaurantId: string,
+  openCart: () => void,
+  targetCart: Cart | null
 }
 
-export default function MenuModal({ isOpen, closeModal, selectedItem, restaurantId }: MenuModalProps) {
+export default function MenuModal({ isOpen, closeModal, selectedItem, restaurantId, openCart, targetCart }: MenuModalProps) {
   const [quantity, setQuantity] = useState<number>(1)
+
+  const existingCartItem = targetCart ? targetCart?.cart_items.find((item) => item.menus.id === selectedItem?.id) ?? null : null
+
+  console.log("existingCartItem", existingCartItem)
+
+  //useEffect内で使用している変数は、依存配列に含めなければならないため、existingCartItemを配列に入れている
+  useEffect(() => {
+    if (!selectedItem) return
+    setQuantity(existingCartItem?.quantity ?? 1)
+  }, [selectedItem, existingCartItem])
 
   const handleAddToCart = async () => {
     if (!selectedItem) return
@@ -30,6 +42,8 @@ export default function MenuModal({ isOpen, closeModal, selectedItem, restaurant
     try {
       //serverActions呼びだし
       await addToCartAction(selectedItem, quantity, restaurantId)
+      openCart()
+      closeModal()
     } catch (error) {
       console.error(error)
       alert("エラーが発生しました")
@@ -82,6 +96,7 @@ export default function MenuModal({ isOpen, closeModal, selectedItem, restaurant
                     name="quantity"
                     className="border rounded-full pr-8 pl-4 h-10"
                     aria-label="購入数量"
+                    value={quantity}
                     onChange={(e) => setQuantity(Number(e.target.value))}
                   >
                     <option value="1">1</option>
@@ -93,16 +108,15 @@ export default function MenuModal({ isOpen, closeModal, selectedItem, restaurant
                 </div>
 
                 {/* <DialogClose asChild> */}
-                <DialogClose asChild>
-                  <Button
-                    type="button"
-                    size="lg"
-                    className="mt-6 h-14 text-lg font-semibold"
-                    onClick={handleAddToCart}
-                  >
-                    商品を追加（￥{selectedItem.price * quantity}）
-                  </Button>
-                </DialogClose>
+                <Button
+                  type="button"
+                  size="lg"
+                  className="mt-6 h-14 text-lg font-semibold"
+                  onClick={handleAddToCart}
+                >
+                  {existingCartItem ? "商品を更新" : "商品を追加"}
+                  （￥{selectedItem.price * quantity}）
+                </Button>
               </div>
             </div>
           </>

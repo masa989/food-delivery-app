@@ -102,8 +102,14 @@ export default function AddressModal() {
     return data
   }
 
-  const { data, error, isLoading: loading, mutate } = useSWR<AddressResponse>(`/api/address`, fetcher)
-  console.log("swr_data", data)
+  const {
+    data,
+    error,
+    isLoading: loading,
+    mutate
+  } = useSWR<AddressResponse>(`/api/address`, fetcher)
+  // console.log("swr_data", data)
+
   if (error) {
     console.error(error)
     return <div>{error.message}</div>

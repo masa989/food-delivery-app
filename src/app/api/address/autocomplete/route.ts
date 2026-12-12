@@ -86,7 +86,9 @@ export async function GET(request: NextRequest) {
 
   } catch (error) {
     console.error(error)
-    return NextResponse.json("予期せぬエラーが発生しました")
+    return NextResponse.json({ error: "予期せぬエラーが発生しました" },
+      { status: 500 }
+    )
   }
 
 

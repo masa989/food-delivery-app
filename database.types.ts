@@ -24,6 +24,7 @@ export type Database = {
           name: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           address_text: string
           created_at?: string
@@ -44,6 +45,68 @@ export type Database = {
         }
         Relationships: []
       }
+      cart_items: {
+        Row: {
+          cart_id: number
+          created_at: string
+          id: number
+          menu_id: number
+          quantity: number
+        }
+        ComputedFields: never
+        Insert: {
+          cart_id: number
+          created_at?: string
+          id?: number
+          menu_id: number
+          quantity: number
+        }
+        Update: {
+          cart_id?: number
+          created_at?: string
+          id?: number
+          menu_id?: number
+          quantity?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cart_items_cart_id_fkey"
+            columns: ["cart_id"]
+            isOneToOne: false
+            referencedRelation: "carts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cart_items_menu_id_fkey"
+            columns: ["menu_id"]
+            isOneToOne: false
+            referencedRelation: "menus"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      carts: {
+        Row: {
+          created_at: string
+          id: number
+          restaurant_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: number
+          restaurant_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          restaurant_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       menus: {
         Row: {
           category: string
@@ -54,6 +117,7 @@ export type Database = {
           name: string
           price: number
         }
+        ComputedFields: never
         Insert: {
           category: string
           genre: string
@@ -80,6 +144,7 @@ export type Database = {
           id: string
           selected_address_id: number | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string

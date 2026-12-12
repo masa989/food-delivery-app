@@ -7,6 +7,7 @@ import PlaceSearchBar from './place-search-bar'
 import AddressModal from './address-modal'
 import { fetchLocation } from '@/lib/restaurants/api'
 import { connection } from 'next/server'
+import Cart from './cart'
 
 export default async function Header() {
   await connection();
@@ -25,7 +26,7 @@ export default async function Header() {
           <PlaceSearchBar lat={lat} lng={lng} />
         </div>
 
-        <div>カート</div>
+        <Cart />
       </div>
     </header>
   )
