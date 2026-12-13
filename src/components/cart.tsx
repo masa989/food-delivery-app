@@ -18,6 +18,15 @@ export default function Cart() {
   console.log(carts)
 
   useEffect(() => {
+    if (!carts || !selectedCart) return
+
+    const updatedCart = carts.find((cart) => cart.id === selectedCart.id) ?? null
+    setSelectedCart(updatedCart)
+    console.log("updatedCart", updatedCart)
+
+  }, [carts])
+
+  useEffect(() => {
     if (isOpen) return
     setTimeout(() => {
       setSelectedCart(null)

@@ -71,7 +71,7 @@ export async function GET(request: NextRequest) {
           }
         }),
         restaurantName: restaurantData.displayName,
-        photoUrl: restaurantData.photoUrl!
+        photoUrl: restaurantData.photoUrl ?? "/no_image.png",
       }
     })
 

@@ -264,7 +264,7 @@ export async function getPhotoUrl(name: string, maxWidth = 400) {
 
 
 export async function getPlaceDetails(placeId: string, fields: string[], sessionToken?: string) {
-  console.log("fileds", fields)
+  console.log("fields", fields)
 
   let url: string
 
