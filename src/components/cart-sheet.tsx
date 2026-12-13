@@ -20,6 +20,7 @@ import Image from "next/image";
 import { Button } from "./ui/button";
 import Link from "next/link";
 import { updateCartItemAction } from "@/app/(private)/actions/cartActions";
+import { KeyedMutator } from "swr";
 
 interface CartSheetProps {
   cart: Cart | null,
@@ -27,10 +28,11 @@ interface CartSheetProps {
   isOpen: boolean,
   closeCart: () => void,
   openCart: () => void,
+  mutateCart: KeyedMutator<Cart[]>
 }
 
 
-export default function CartSheet({ cart, count, isOpen, closeCart, openCart }: CartSheetProps) {
+export default function CartSheet({ cart, count, isOpen, closeCart, openCart, mutateCart }: CartSheetProps) {
   const calculateItemTotal = (item: CartItem) => {
     return item.quantity * item.menus.price
   }
@@ -45,6 +47,50 @@ export default function CartSheet({ cart, count, isOpen, closeCart, openCart }: 
     const quantity = Number(value)
     try {
       await updateCartItemAction(quantity, cartItemId, cart.id)
+      const copyCart = { ...cart }
+
+
+      if (quantity === 0) {
+        //削除処理
+
+        if (cart.cart_items.length === 1) {
+
+          //カート自体を削除
+          closeCart()
+
+          setTimeout(() => {
+            mutateCart((prevCarts) => {
+              //同じカート以外を指定する
+              return prevCarts?.filter((c) => c.id !== cart.id)
+            }, false)
+          }, 250);
+          return
+        }
+
+
+        //カート内のアイテムを削除
+        copyCart.cart_items = copyCart.cart_items.filter((cartItem) => {
+          //カートのアイテム一覧のIDと削除対象のアイテムIDを比較し一致しないもの以外を取得
+          cartItem.id !== cartItemId
+        })
+
+        //mutateで現在のカートをprevCartsで受け取る
+        //cartIDが作成したばかりのcopyCartIdと一致する場合copyCartの値を返す。それ以外の更新しないカート情報は前のデータであるcartを返す
+        mutateCart((prevCarts) => {
+          prevCarts?.map((cart) => cart.id === copyCart.id ? copyCart : cart)
+        }, false)
+        return
+      }
+
+      //数量更新
+      copyCart.cart_items = copyCart.cart_items?.map((item) => item.id === cartItemId ? { ...item, quantity: quantity } : item)
+
+      mutateCart((prevCarts) => {
+        prevCarts?.map((cart) => cart.id === copyCart.id ? copyCart : cart)
+      }, false)
+
+      return
+
     } catch (error) {
       console.error(error)
       alert("エラーが発生しました")

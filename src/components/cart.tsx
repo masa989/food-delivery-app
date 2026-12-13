@@ -13,7 +13,7 @@ export default function Cart() {
   const { isOpen, openCart, closeCart } = useCartVisibility()
   const { restaurantId } = useParams<{ restaurantId?: string }>()
   console.log("restaurantId", restaurantId)
-  const { carts, isLoading, cartsError, targetCart } = useCart(restaurantId)
+  const { carts, isLoading, cartsError, targetCart, mutateCart } = useCart(restaurantId)
   const { displayMode, sheetCart, cartCount } = computeCartDisplayLogic(carts, selectedCart, targetCart)
   console.log(carts)
 
@@ -41,7 +41,7 @@ export default function Cart() {
     return <div>loading...</div>
   }
   return displayMode === "cartSheet" ? (
-    <CartSheet cart={sheetCart} count={cartCount} isOpen={isOpen} closeCart={closeCart} openCart={openCart} />
+    <CartSheet cart={sheetCart} count={cartCount} isOpen={isOpen} closeCart={closeCart} openCart={openCart} mutateCart={mutateCart} />
   ) : (
     <CartDropDown carts={carts} setSelectedCart={setSelectedCart} openCart={openCart} />
   )

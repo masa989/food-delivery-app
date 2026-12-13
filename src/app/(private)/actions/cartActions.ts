@@ -86,7 +86,7 @@ export async function addToCartAction(
     )
   `).match({
         "user_id": user.id,
-        newCartId
+        "id": newCartId,
       }).single()
 
     if (insertedCartError) {
