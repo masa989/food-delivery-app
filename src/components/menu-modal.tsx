@@ -11,7 +11,7 @@ import Image from "next/image";
 import { Button } from "./ui/button";
 import { DialogClose } from "@/components/ui/dialog";
 import { useEffect, useState } from "react";
-import { Cart, Menu } from "@/types";
+import { Cart, CartItem, Menu } from "@/types";
 import { addToCartAction } from "@/app/(private)/actions/cartActions";
 import { KeyedMutator } from "swr";
 
@@ -43,12 +43,13 @@ export default function MenuModal({ isOpen, closeModal, selectedItem, restaurant
 
     try {
       //serverActions呼びだし
-      await addToCartAction(selectedItem, quantity, restaurantId)
+      const response = await addToCartAction(selectedItem, quantity, restaurantId)
       mutateCart((prevCarts: Cart[] | undefined) => {
         if (!prevCarts) return
-        if (!targetCart) {
+        if (response.type === "new") {
+          const { cart } = response
           //カートを新規作成
-
+          return [...prevCarts, cart]
         }
 
         //targetCartはSWRのため、直接いじると再レンダリングが発生しないため、コピーを作成し、それをいじることで、再レンダリングが発生する
@@ -58,10 +59,21 @@ export default function MenuModal({ isOpen, closeModal, selectedItem, restaurant
           cart.cart_items = cart.cart_items?.map((item) => item.id === existingCartItem.id ? { ...item, quantity: quantity } : item)
         } else {
           //アイテム追加
+          const newCartItem: CartItem = {
+            "id": response?.id!,
+            "menus": {
+              "id": selectedItem.id,
+              "name": selectedItem.name,
+              "price": selectedItem.price,
+              "photoUrl": selectedItem.photoUrl
+            },
+            "quantity": quantity
+          }
+
+
+          cart.cart_items = [...cart.cart_items, newCartItem]
         }
-        return prevCarts.map((c) => {
-          c.id === cart.id ? cart : c
-        })
+        return prevCarts.map((c) => c.id === cart.id ? cart : c)
       }, false)
       openCart()
       closeModal()

@@ -1,13 +1,19 @@
 "use server"
-import { Menu } from "@/types";
+import { getPlaceDetails } from "@/lib/restaurants/api";
+import { Cart, Menu } from "@/types";
 import { createClient } from "@/utils/supabase/server";
 import { redirect } from "next/navigation";
+
+type addToCartActionResponse =
+  | { type: "new", cart: Cart }
+  | { type: "update", id: number }
+
 
 export async function addToCartAction(
   selectedItem: Menu,
   quantity: number,
   restaurantId: string
-) {
+): Promise<addToCartActionResponse> {
   const supabase = await createClient()
 
   const {
@@ -62,23 +68,76 @@ export async function addToCartAction(
       console.error("カートアイテムの追加に失敗しました", newItemError)
       throw new Error("カートアイテムの追加に失敗しました")
     }
-  } else {
-    //既存カートが存在する場合、アイテムを追加 or 数量を更新
-    const { error: upsertError } = await supabase
-      .from("cart_items")
-      .upsert({
-        quantity: quantity,
-        cart_id: existingCart.id,
-        menu_id: selectedItem.id,
-      }, { onConflict: "menu_id,cart_id" })
 
-    if (upsertError) {
-      console.error("カートアイテムの追加・更新に失敗しました", upsertError)
-      throw new Error("カートアイテムの追加・更新に失敗しました")
+    const { data: insertedCart, error: insertedCartError } = await supabase
+      .from('carts')
+      .select(`
+    id,
+    restaurant_id,
+    cart_items (
+      id,
+      quantity,
+      menus (
+        id,
+        name,
+        price,
+        image_path
+      )
+    )
+  `).match({
+        "user_id": user.id,
+        newCartId
+      }).single()
+
+    if (insertedCartError) {
+      console.error("カートデータの取得に失敗しました", insertedCartError)
+      throw new Error(`カートデータの取得に失敗しました${insertedCartError}`)
     }
+
+    const { data: restaurantData, error } = await getPlaceDetails(
+      restaurantId,
+      ["displayName", "photos"]
+    )
+
+    if (error || !restaurantData) {
+      throw new Error(`レストランデータの取得に失敗しました。${error}`)
+    }
+
+    const updatedCart: Cart = {
+      ...insertedCart,
+      cart_items: insertedCart.cart_items.map((item) => {
+        const { image_path, ...restMenus } = item.menus
+        const bucket = supabase.storage.from("menus")
+        const publicUrl = bucket.getPublicUrl(item.menus.image_path).data.publicUrl
+        return {
+          ...item,
+          menus: {
+            ...restMenus,
+            photoUrl: publicUrl
+          }
+        }
+      }),
+      restaurantName: restaurantData.displayName,
+      photoUrl: restaurantData.photoUrl ?? "/no_image.png",
+    }
+    return { type: "new", cart: updatedCart }
+  }
+  //既存カートが存在する場合、アイテムを追加 or 数量を更新
+  const { data, error: upsertError } = await supabase
+    .from("cart_items")
+    .upsert({
+      quantity: quantity,
+      cart_id: existingCart.id,
+      menu_id: selectedItem.id,
+    }, { onConflict: "menu_id,cart_id" }
+    ).select("id").single()
+
+  if (upsertError) {
+    console.error("カートアイテムの追加・更新に失敗しました", upsertError)
+    throw new Error("カートアイテムの追加・更新に失敗しました")
   }
 
-
+  return { type: "update", id: data.id }
 
 }
 
