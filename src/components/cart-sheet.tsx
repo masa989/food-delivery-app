@@ -77,7 +77,7 @@ export default function CartSheet({ cart, count, isOpen, closeCart, openCart, mu
         //mutateで現在のカートをprevCartsで受け取る
         //cartIDが作成したばかりのcopyCartIdと一致する場合copyCartの値を返す。それ以外の更新しないカート情報は前のデータであるcartを返す
         mutateCart((prevCarts) => {
-          prevCarts?.map((cart) => cart.id === copyCart.id ? copyCart : cart)
+          return prevCarts?.map((cart) => cart.id === copyCart.id ? copyCart : cart)
         }, false)
         return
       }
@@ -86,7 +86,7 @@ export default function CartSheet({ cart, count, isOpen, closeCart, openCart, mu
       copyCart.cart_items = copyCart.cart_items?.map((item) => item.id === cartItemId ? { ...item, quantity: quantity } : item)
 
       mutateCart((prevCarts) => {
-        prevCarts?.map((cart) => cart.id === copyCart.id ? copyCart : cart)
+        return prevCarts?.map((cart) => cart.id === copyCart.id ? copyCart : cart)
       }, false)
 
       return
@@ -156,11 +156,11 @@ export default function CartSheet({ cart, count, isOpen, closeCart, openCart, mu
                     </div>
                   </div>
                   <div className="flex items-center justify-between">
-                    <label htmlFor="quantity" className="sr-only">
+                    <label htmlFor={`quantity-${item.id}`} className="sr-only">
                       数量
                     </label>
                     <select
-                      id="quantity"
+                      id={`quantity-${item.id}`}
                       name="quantity"
                       value={item.quantity}
                       onChange={(e) => handleUpdateCartItem(e.target.value, item.id)}

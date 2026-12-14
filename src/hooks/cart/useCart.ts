@@ -10,6 +10,7 @@ const fetcher = async (url: string) => {
 
     throw new Error(errorData.error)
   }
+  console.log("カート全権取得")
 
   const data = await response.json()
   return data
