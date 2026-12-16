@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Cart, CartItem } from "@/types";
+import { calculateItemTotal, calculateSubTotal, sumItems } from "@/lib/cart/utils";
 
 interface cartsDropDownProps {
   carts: Cart[],
@@ -17,16 +18,16 @@ interface cartsDropDownProps {
 }
 
 export default function CartDropDown({ carts, setSelectedCart, openCart }: cartsDropDownProps) {
-  const calculateItemTotal = (item: CartItem) => {
-    return item.quantity * item.menus.price
-  }
-  const calculateSubTotal = (cartItem: CartItem[]) => {
-    return cartItem.reduce((sum, item) => sum + calculateItemTotal(item), 0)
-  }
+  // const calculateItemTotal = (item: CartItem) => {
+  //   return item.quantity * item.menus.price
+  // }
+  // const calculateSubTotal = (cartItem: CartItem[]) => {
+  //   return cartItem.reduce((sum, item) => sum + calculateItemTotal(item), 0)
+  // }
 
-  const calculateTotalQuantity = (cartItem: CartItem[]) => {
-    return cartItem.reduce((sum, item) => sum + item.quantity, 0)
-  }
+  // const calculateTotalQuantity = (cartItem: CartItem[]) => {
+  //   return cartItem.reduce((sum, item) => sum + item.quantity, 0)
+  // }
 
   return (
     <DropdownMenu>
@@ -62,7 +63,7 @@ export default function CartDropDown({ carts, setSelectedCart, openCart }: carts
               </div>
             </div>
             <div className="flex items-center justify-center size-7 font-medium rounded-full bg-primary text-popover text-xs">
-              {calculateTotalQuantity(cart.cart_items)}
+              {sumItems(cart.cart_items)}
             </div>
           </DropdownMenuItem>
         ))}

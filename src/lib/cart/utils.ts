@@ -1,7 +1,15 @@
-import { Cart } from "@/types";
+import { Cart, CartItem } from "@/types";
 
-const sumItems = (cart: Cart) =>
-  cart.cart_items.reduce((sum, item) => sum + item.quantity, 0)
+export const sumItems = (cartItem: CartItem[]) =>
+  cartItem.reduce((sum, item) => sum + item.quantity, 0)
+
+export const calculateItemTotal = (item: CartItem) => {
+  return item.quantity * item.menus.price
+}
+
+export const calculateSubTotal = (cartItems: CartItem[]) => {
+  return cartItems.reduce((sum, item) => sum + calculateItemTotal(item), 0)
+}
 
 export function computeCartDisplayLogic(carts: Cart[] | undefined, selectedCart: Cart | null, targetCart: Cart | null) {
   //カートなし
@@ -12,7 +20,11 @@ export function computeCartDisplayLogic(carts: Cart[] | undefined, selectedCart:
   //カート1件だけ
   if (carts.length === 1) {
     const only = carts[0]
-    return { displayMode: "cartSheet", sheetCart: only, cartCount: sumItems(only) }
+    return {
+      displayMode: "cartSheet",
+      sheetCart: only,
+      cartCount: sumItems(only.cart_items)
+    }
   }
 
   //選択されたカートがある場合
@@ -20,7 +32,7 @@ export function computeCartDisplayLogic(carts: Cart[] | undefined, selectedCart:
     return {
       displayMode: "cartSheet",
       sheetCart: selectedCart,
-      cartCount: sumItems(selectedCart)
+      cartCount: sumItems(selectedCart.cart_items)
     }
   }
 
@@ -29,7 +41,7 @@ export function computeCartDisplayLogic(carts: Cart[] | undefined, selectedCart:
     return {
       displayMode: "cartSheet",
       sheetCart: targetCart,
-      cartCount: sumItems(targetCart)
+      cartCount: sumItems(targetCart.cart_items)
     }
   }
 

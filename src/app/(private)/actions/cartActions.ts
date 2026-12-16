@@ -207,3 +207,11 @@ export async function updateCartItemAction(quantity: number, cartItemId: number,
     throw new Error("カートアイテムの更新に失敗しました")
   }
 }
+
+
+export function checkoutAction(cartId: number) {
+  //cartsとcart_itemsのデータを取得
+  //ordersテーブルにデータを挿入
+  //orders_itemsテーブルにデータを挿入
+  //カートデータを削除
+}

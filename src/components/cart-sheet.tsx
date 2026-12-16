@@ -21,6 +21,7 @@ import { Button } from "./ui/button";
 import Link from "next/link";
 import { updateCartItemAction } from "@/app/(private)/actions/cartActions";
 import { KeyedMutator } from "swr";
+import { calculateItemTotal, calculateSubTotal } from "@/lib/cart/utils";
 
 interface CartSheetProps {
   cart: Cart | null,
@@ -33,12 +34,12 @@ interface CartSheetProps {
 
 
 export default function CartSheet({ cart, count, isOpen, closeCart, openCart, mutateCart }: CartSheetProps) {
-  const calculateItemTotal = (item: CartItem) => {
-    return item.quantity * item.menus.price
-  }
-  const calculateSubTotal = (cartItem: CartItem[]) => {
-    return cartItem.reduce((sum, item) => sum + calculateItemTotal(item), 0)
-  }
+  // const calculateItemTotal = (item: CartItem) => {
+  //   return item.quantity * item.menus.price
+  // }
+  // const calculateSubTotal = (cartItem: CartItem[]) => {
+  //   return cartItem.reduce((sum, item) => sum + calculateItemTotal(item), 0)
+  // }
 
   const handleUpdateCartItem = async (value: string, cartItemId: number) => {
 
@@ -184,7 +185,7 @@ export default function CartSheet({ cart, count, isOpen, closeCart, openCart, mu
               <div>{calculateSubTotal(cart.cart_items).toLocaleString()}</div>
             </div>
             <SheetClose render={<Button>
-              <Link href={`/checkout/${cart.restaurant_id}`}>お会計に進む</Link>
+              <Link href={`/restaurant/${cart.restaurant_id}/checkout`}>お会計に進む</Link>
             </Button>}>
 
             </SheetClose>
